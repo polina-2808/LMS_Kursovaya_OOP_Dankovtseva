@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Задания - LMS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css">
+    <style>
+        .assignment-table th { background-color: #f8f9fa; }
+    </style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-light bg-light mb-4">
+    <div class="container">
+        <a class="navbar-brand" href="/">
+            <i class="bi bi-book-half"></i> LMS
+        </a>
+        <div class="navbar-nav">
+            <a class="nav-link" href="/web/courses"><i class="bi bi-journal-bookmark"></i> Курсы</a>
+            <a class="nav-link" href="/web/students"><i class="bi bi-people"></i> Студенты</a>
+            <a class="nav-link" href="/web/teachers"><i class="bi bi-person-badge"></i> Преподаватели</a>
+            <a class="nav-link" href="/web/enrollments"><i class="bi bi-clipboard-check"></i> Записи</a>
+            <a class="nav-link active" href="/web/assignments"><i class="bi bi-journal-text"></i> Задания</a>
+            <a class="nav-link" href="/web/analytics"><i class="bi bi-graph-up"></i> Аналитика</a>
+            <a class="nav-link" href="/"><i class="bi bi-house"></i> Главная</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="bi bi-journal-text"></i> Управление заданиями</h1>
+        <a href="/web/assignments/new" class="btn btn-success">
+            <i class="bi bi-plus-circle"></i> Добавить задание
+        </a>
+    </div>
+
+    <form class="row g-2 align-items-center mb-3" method="get" action="/web/assignments">
+        <div class="col-12 col-md-5">
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-search"></i></span>
+                <input type="text"
+                       class="form-control"
+                       name="query"
+                       placeholder="Поиск по названию, студенту или курсу"
+                       th:value="${query}">
+            </div>
+        </div>
+        <div class="col-12 col-md-3">
+            <select class="form-select" name="grade">
+                <option value="">Все оценки</option>
+                <option value="not_graded" th:selected="${gradeFilter == 'not_graded'}">Не оценен</option>
+                <option value="2" th:selected="${gradeFilter == '2'}">Не сдан</option>
+                <option value="3" th:selected="${gradeFilter == '3'}">3</option>
+                <option value="4" th:selected="${gradeFilter == '4'}">4</option>
+                <option value="5" th:selected="${gradeFilter == '5'}">5</option>
+            </select>
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-primary">Найти</button>
+        </div>
+    </form>
+
+    <div class="table-responsive">
+        <table class="table table-hover assignment-table">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Название</th>
+                <th>Студент</th>
+                <th>Курс</th>
+                <th>Срок сдачи</th>
+                <th>Оценка</th>
+                <th>Действия</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="assignment : ${assignments}">
+                <td th:text="${assignment.id}">1</td>
+                <td>
+                    <i class="bi bi-card-text"></i>
+                    <span th:text="${assignment.title}">Задание</span>
+                </td>
+                <td>
+                    <i class="bi bi-person"></i>
+                    <span th:text="${assignment.student != null ? assignment.student.lastName + ' ' + assignment.student.firstName + (assignment.student.patronymic != null && !assignment.student.patronymic.isEmpty() ? ' ' + assignment.student.patronymic : '') : '-'}">Студент</span>
+                </td>
+                <td>
+                    <i class="bi bi-journal-bookmark"></i>
+                    <span th:text="${assignment.course != null ? assignment.course.courseName : '-'}">Курс</span>
+                </td>
+                <td th:text="${assignment.dueDate != null ? #temporals.format(assignment.dueDate, 'dd.MM.yyyy') : '-'}">01.01.2024</td>
+                <td>
+                    <span th:if="${#strings.isEmpty(assignment.grade)}" class="badge bg-secondary">Не оценен</span>
+                    <span th:if="${!#strings.isEmpty(assignment.grade) and (#strings.containsIgnoreCase(assignment.grade, 'не сдан') or assignment.grade.trim() == '2')}"
+                          class="badge bg-danger">Не сдан</span>
+                    <span th:if="${!#strings.isEmpty(assignment.grade) and !(#strings.containsIgnoreCase(assignment.grade, 'не сдан') or assignment.grade.trim() == '2')}"
+                          class="badge bg-primary"
+                          th:text="${assignment.grade}">5</span>
+                </td>
+                <td>
+                    <div class="btn-group btn-group-sm">
+                        <a th:href="@{/web/assignments/{id}/edit(id=${assignment.id})}"
+                           class="btn btn-warning">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                        <a th:href="@{/web/assignments/{id}/delete(id=${assignment.id})}"
+                           class="btn btn-danger"
+                           onclick="return confirm('Удалить задание?')">
+                            <i class="bi bi-trash"></i>
+                        </a>
+                    </div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div th:if="${#lists.isEmpty(assignments)}" class="alert alert-info">
+        <i class="bi bi-info-circle"></i> Задания не найдены. Добавьте первое задание!
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

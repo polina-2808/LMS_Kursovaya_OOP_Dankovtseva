@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Редактировать задание - LMS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css">
+</head>
+<body>
+<nav class="navbar navbar-light bg-light mb-4">
+    <div class="container">
+        <a class="navbar-brand" href="/web/assignments">
+            <i class="bi bi-arrow-left"></i> Назад к заданиям
+        </a>
+        <span class="navbar-text">
+            Задание ID: <strong th:text="${assignment.id}">1</strong>
+        </span>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-warning text-white">
+                    <h4 class="mb-0"><i class="bi bi-journal-check"></i> Редактирование задания</h4>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-danger" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+                    <form th:action="@{/web/assignments/{id}/update(id=${assignment.id})}"
+                          th:object="${assignment}" method="post">
+
+                        <input type="hidden" th:field="*{id}">
+
+                        <div class="mb-3">
+                            <label for="title" class="form-label">Название *</label>
+                            <input type="text" class="form-control" id="title"
+                                   th:field="*{title}" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="description" class="form-label">Описание</label>
+                            <textarea class="form-control" id="description"
+                                      th:field="*{description}" rows="3"></textarea>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="studentId" class="form-label">Студент *</label>
+                            <select class="form-control" id="studentId" name="studentId" required>
+                                <option value="">-- Выберите студента --</option>
+                                <option th:each="student : ${students}"
+                                        th:value="${student.id}"
+                                        th:selected="${assignment.student != null and assignment.student.id == student.id}"
+                                        th:attr="data-course-ids=${courseIdsByStudent[student.id] ?: ''}"
+                                        th:text="${student.lastName + ' ' + student.firstName + (student.patronymic != null && !student.patronymic.isEmpty() ? ' ' + student.patronymic : '')}">
+                                    Студент
+                                </option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="courseId" class="form-label">Курс *</label>
+                            <select class="form-control" id="courseId" name="courseId" required>
+                                <option value="">-- Выберите курс --</option>
+                                <option th:each="course : ${courses}"
+                                        th:value="${course.id}"
+                                        th:selected="${assignment.course != null and assignment.course.id == course.id}"
+                                        th:text="${course.courseName + ' (' + course.courseCode + ')'}">
+                                    Курс
+                                </option>
+                            </select>
+                            <div class="form-text text-muted" id="courseHint"></div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="dueDate" class="form-label">Срок сдачи</label>
+                                <input type="date" class="form-control" id="dueDate" name="dueDate"
+                                       th:value="${assignment.dueDate != null ? #temporals.format(assignment.dueDate, 'yyyy-MM-dd') : ''}">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="grade" class="form-label">Оценка</label>
+                                <select class="form-control" id="grade" th:field="*{grade}">
+                                    <option value="">Не оценен</option>
+                                    <option value="2">Не сдан (2)</option>
+                                    <option value="3">3</option>
+                                    <option value="4">4</option>
+                                    <option value="5">5</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-warning">
+                                <i class="bi bi-check-circle"></i> Сохранить изменения
+                            </button>
+                            <a href="/web/assignments" class="btn btn-secondary">
+                                <i class="bi bi-x-circle"></i> Отмена
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function () {
+        const studentSelect = document.getElementById('studentId');
+        const courseSelect = document.getElementById('courseId');
+        const courseHint = document.getElementById('courseHint');
+        if (!studentSelect || !courseSelect) {
+            return;
+        }
+
+        const courseOptions = Array.from(courseSelect.options);
+
+        function updateCourses() {
+            const selected = studentSelect.options[studentSelect.selectedIndex];
+            const ids = selected && selected.dataset ? selected.dataset.courseIds || '' : '';
+            const allowedIds = ids
+                .split(',')
+                .map((value) => value.trim())
+                .filter((value) => value.length > 0);
+            const allowedSet = new Set(allowedIds);
+            let hasAllowed = false;
+
+            courseOptions.forEach((option, index) => {
+                if (index === 0) {
+                    option.hidden = false;
+                    option.disabled = false;
+                    return;
+                }
+                if (allowedSet.size === 0) {
+                    option.hidden = true;
+                    option.disabled = true;
+                    option.selected = false;
+                    return;
+                }
+                if (allowedSet.has(option.value)) {
+                    option.hidden = false;
+                    option.disabled = false;
+                    hasAllowed = true;
+                } else {
+                    option.hidden = true;
+                    option.disabled = true;
+                    option.selected = false;
+                }
+            });
+
+            if (!hasAllowed) {
+                courseSelect.value = '';
+            }
+            if (courseHint) {
+                courseHint.textContent = (studentSelect.value && allowedSet.size === 0)
+                    ? 'У студента нет записей на курсы.'
+                    : '';
+            }
+        }
+
+        studentSelect.addEventListener('change', updateCourses);
+        updateCourses();
+    })();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Learning Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            padding: 50px;
+            max-width: 800px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .logo {
+            font-size: 48px;
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 1.2rem;
+            margin-bottom: 40px;
+        }
+
+        .card-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin: 40px 0;
+        }
+
+        .card {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 30px;
+            text-decoration: none;
+            color: #333;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+            border-color: #667eea;
+            background: white;
+        }
+
+        .card-icon {
+            font-size: 48px;
+            margin-bottom: 20px;
+            color: #667eea;
+        }
+
+        .card h3 {
+            margin-bottom: 10px;
+            font-size: 1.5rem;
+        }
+
+        .card p {
+            color: #666;
+            line-height: 1.5;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin: 40px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 15px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .welcome-message {
+            font-size: 1.1rem;
+            color: #555;
+            line-height: 1.6;
+            margin-bottom: 40px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="logo">🎓</div>
+    <h1>Learning Management System</h1>
+    <p class="subtitle">Управляйте курсами, студентами и учебным процессом</p>
+
+    <div class="card-container">
+        <a href="/web/courses" class="card">
+            <div class="card-icon">📚</div>
+            <h3>Курсы</h3>
+            <p>Управление учебными курсами, создание и редактирование</p>
+        </a>
+
+        <a href="/web/students" class="card">
+            <div class="card-icon">👨‍🎓</div>
+            <h3>Студенты</h3>
+            <p>Управление студентами, зачисление на курсы</p>
+        </a>
+
+        <a href="/web/teachers" class="card">
+            <div class="card-icon">&#128100;</div>
+            <h3>Преподаватели</h3>
+            <p>Добавляйте преподавателей и назначайте их на курсы.</p>
+        </a>
+
+        <a href="/web/enrollments" class="card">
+            <div class="card-icon">&#128221;</div>
+            <h3>Записи</h3>
+            <p>Управляйте записями студентов на курсы, оценками и преподавателями.</p>
+        </a>
+
+        <a href="/web/assignments" class="card">
+            <div class="card-icon">&#128209;</div>
+            <h3>Задания</h3>
+            <p>Создавайте задания, контролируйте сроки сдачи и оценки.</p>
+        </a>
+
+        <a href="/web/analytics" class="card">
+            <div class="card-icon">&#128202;</div>
+            <h3>Аналитика</h3>
+            <p>Тренды зачислений и прогноз по линейной регрессии.</p>
+        </a>
+    </div>
+
+    <div class="welcome-message">
+        Добро пожаловать в систему управления обучением. Здесь вы можете создавать курсы,
+        добавлять студентов и эффективно организовывать учебный процесс.
+    </div>
+
+    <div class="stats">
+        <div class="stat-item">
+            <div class="stat-number" th:text="${courseCount ?: '0'}">0</div>
+            <div class="stat-label">Количество курсов</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-number" th:text="${studentCount ?: '0'}">0</div>
+            <div class="stat-label">Количество студентов</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-number" th:text="${teacherCount ?: '0'}">0</div>
+            <div class="stat-label">Количество преподавателей</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-number">24/7</div>
+            <div class="stat-label">Доступ</div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
